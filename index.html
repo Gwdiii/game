@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no" />
+    <title>Big Al's Burger Run</title>
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23071827'/%3E%3Cpath d='M12 28a20 16 0 0 1 40 0z' fill='%23f4b342'/%3E%3Crect x='10' y='30' width='44' height='7' rx='3' fill='%235e2c1d'/%3E%3Crect x='10' y='38' width='44' height='5' rx='2.5' fill='%235cc947'/%3E%3Crect x='12' y='44' width='40' height='7' rx='3' fill='%23d68923'/%3E%3C/svg%3E"
+    />
+    <link rel="stylesheet" href="style.css?v=4" />
+  </head>
+  <body>
+    <main>
+      <canvas id="game-canvas" aria-label="Big Al's Burger Run"></canvas>
+
+      <div id="hud" class="hide" aria-live="polite">
+        <div class="hud-row">
+          <div class="hud-card">
+            <span class="hud-label">SCORE</span>
+            <strong id="score">00000</strong>
+          </div>
+          <div class="hud-card hud-card--burger">
+            <span class="hud-label">
+              <svg class="icon-burger" viewBox="0 0 36 32" aria-hidden="true">
+                <path d="M4 13a14 11 0 0 1 28 0z" fill="#f4b342" />
+                <circle cx="13" cy="8" r="1.3" fill="#fff6d6" />
+                <circle cx="19" cy="6.5" r="1.3" fill="#fff6d6" />
+                <circle cx="24" cy="9" r="1.3" fill="#fff6d6" />
+                <rect x="3" y="14" width="30" height="5" rx="2.5" fill="#5e2c1d" />
+                <polygon points="5,14 31,14 26,20 18,16 10,20" fill="#ffd633" />
+                <rect x="2.5" y="19.5" width="31" height="3.5" rx="1.7" fill="#5cc947" />
+                <rect x="4" y="23.5" width="28" height="5.5" rx="2.5" fill="#d68923" />
+              </svg>
+              BURGERS
+            </span>
+            <strong id="burgers">0</strong>
+          </div>
+          <div class="hud-card" id="best-card">
+            <span class="hud-label">BEST</span>
+            <strong id="best">00000</strong>
+          </div>
+        </div>
+
+        <div class="hud-subrow">
+          <span id="biome-pill" class="pill pill--biome">ROUTE 66</span>
+          <span id="combo-pill" class="pill pill--combo hide">
+            <span id="combo-text">x2 STREAK</span>
+            <span class="pill-bar"><i id="combo-fill"></i></span>
+          </span>
+          <span id="shield-pill" class="pill pill--shield hide">SHIELD READY</span>
+          <span id="magnet-pill" class="pill pill--magnet hide">MAGNET <b id="magnet-time">7s</b></span>
+        </div>
+      </div>
+
+      <div id="top-actions">
+        <button id="mute" class="icon-btn" type="button" aria-label="Toggle sound" title="Mute / Unmute (M)">
+          <svg id="icon-sound-on" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M4 9v6h4l5 4V5L8 9H4zm12.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4zm0-8.5v2.2a7 7 0 0 1 0 12.6v2.2a9.2 9.2 0 0 0 0-17z" fill="currentColor" />
+          </svg>
+          <svg id="icon-sound-off" class="hide" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M4 9v6h4l5 4V5L8 9H4zm11.6 3 3.7-3.7-1.4-1.4-3.7 3.7-3.7-3.7-1.4 1.4 3.7 3.7-3.7 3.7 1.4 1.4 3.7-3.7 3.7 3.7 1.4-1.4-3.7-3.7z" fill="currentColor" />
+          </svg>
+        </button>
+        <button id="pause" class="icon-btn hide" type="button" aria-label="Pause game" title="Pause (P)">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <rect x="6" y="5" width="4.5" height="14" rx="1.2" fill="currentColor" />
+            <rect x="13.5" y="5" width="4.5" height="14" rx="1.2" fill="currentColor" />
+          </svg>
+        </button>
+      </div>
+
+      <section id="start" class="overlay overlay--menu">
+        <div class="menu-stack">
+          <small class="kicker">COAST-TO-COAST • ALL YOU CAN EAT</small>
+          <h1>BIG AL'S<br /><i>BURGER RUN</i></h1>
+          <p class="tagline">Roll hard. Eat big. See America.</p>
+          <div class="cta-row">
+            <button id="play" class="cta-btn" type="button">HIT THE ROAD →</button>
+            <div id="menu-best" class="menu-best hide">ROAD RECORD: <b id="menu-best-val">0</b></div>
+          </div>
+          <footer class="controls-hint">
+            <span class="hint-desktop">← → STEER &nbsp;•&nbsp; ↑ / SPACE JUMP &nbsp;•&nbsp; ↓ SLAM &nbsp;•&nbsp; P PAUSE</span>
+            <span class="hint-mobile">Swipe ← → to steer • Tap to jump • Swipe ↓ to slam</span>
+          </footer>
+        </div>
+      </section>
+
+      <section id="over" class="overlay overlay--over hide">
+        <div class="over-card">
+          <small class="kicker">END OF THE ROAD</small>
+          <h2>NICE ROLL, AL!</h2>
+          <p id="record" class="record-badge hide">★ NEW ROAD RECORD ★</p>
+          <div class="stats-grid">
+            <div class="stat-box">
+              <span>SCORE</span>
+              <strong id="final">0</strong>
+            </div>
+            <div class="stat-box">
+              <span>MILES</span>
+              <strong id="final-miles">0</strong>
+            </div>
+            <div class="stat-box">
+              <span>BURGERS</span>
+              <strong id="finalB">0</strong>
+            </div>
+            <div class="stat-box">
+              <span>MAX STREAK</span>
+              <strong id="final-streak">0</strong>
+            </div>
+          </div>
+          <button id="again" class="cta-btn" type="button">ROLL AGAIN ↻</button>
+          <small class="restart-hint">Press Space or Enter to roll again</small>
+        </div>
+      </section>
+
+      <div id="paused" class="overlay overlay--paused hide" role="dialog" aria-modal="true" aria-label="Game paused">
+        <div class="pause-card">
+          <h2>PAUSED</h2>
+          <p>Al's catching his breath.</p>
+          <button id="resume" class="cta-btn" type="button">RESUME RUN →</button>
+          <small>Press P, Esc, or tap anywhere to continue</small>
+        </div>
+      </div>
+    </main>
+
+    <script type="module" src="game.js?v=4"></script>
+  </body>
+</html>
